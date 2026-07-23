@@ -1,0 +1,45 @@
+in hand gesture project , used YCrCb because it is easier to separate skin colors , so Y is Brightness , Cr = Red difference , Cb = blue difference 
+
+then used threshold like lower and upper tht pixel below this range wont be accepted and ignored and pixels below upper and greater than lower will be accepted. 
+
+if lower<=pixel<=upper :- pixel become white else black
+
+then created a 3x3 matrix of ones 
+
+then mask = cv2.erode(mask , kernel , iterations = 2) :- it removes tiny white dots
+so erosion removes white dots 
+whereas dilate enlarges white regions again.
+
+mask = cv2.GaussianBlur(mask,(5,5),0) :- smooths the mask.
+
+then made a function to find the largest white object:-
+
+1. contours,_ = cv2.findContours(....) - finds every object.
+2. contour = max(contours , key=cv2.contourArea) - find largest area
+
+
+made a function for finger counting : -
+
+first find convex hull :- it gives the outermost boundary of the hand.
+id there are less than 3 points cnt form a polygon no finger detected.
+convexityDefects :- finds gap between finger . cv2.convexityDefects(contour , hull_indices)
+then intialise fingergap = 0
+
+loop through each defect and read info like start , end , depth , far
+
+a= math.dist(start,end) , b = dist(start,far) , c=(end,far)
+we will calculate the angle using math.acos(b**2+c**2 -a**2)/(2*b*c)
+
+if angle is <=90 nd d>10000 then it is true.
+
+
+
+for camera access:- cv2.VideoCapture(0) = default camera
+frame= cv2.read() - read one frame
+cv2.flip(frame,1) - feels natural
+mask = get_skin_mask(roi)
+contour = largest_contour(mask)
+hull = cv2.convexhull(contour) - create rubber band outline
+cv2.drawContours()
+cv2.putText() - display text
+cv2.imshow() - shows the webcam window,
